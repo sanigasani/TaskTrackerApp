@@ -1,0 +1,53 @@
+﻿@page "/"
+@inject HttpClient Http
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Task Tracker Dashboard</h1>
+
+
+@code {
+    public class TaskDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
+
+    private List<TaskDto> tasks = new();
+}
+
+
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        tasks = await Http.GetFromJsonAsync<List<TaskDto>>(
+            "https://localhost:7278/api/Projects/2/tasks"
+        ) ?? new List<TaskDto>();
+    }
+}
+
+@if (tasks.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in tasks)
+            {
+                <tr>
+                    <td>@t.Id</td>
+                    <td>@t.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No tasks found</p>
+}
